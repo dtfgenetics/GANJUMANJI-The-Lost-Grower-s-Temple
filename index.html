@@ -3,66 +3,172 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#14231a" />
+  <meta name="theme-color" content="#07170f" />
   <meta name="description" content="Ganjumanji: The Lost Grower's Temple — an original DTF Genetics five-region temple expedition browser game." />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b2116' stroke='%23d5b15a' stroke-width='3'/%3E%3Cpath d='M32 50c-10-4-16-14-12-25 5 0 9 2 12 7 3-5 7-7 12-7 4 11-2 21-12 25Z' fill='%236f9847'/%3E%3Ccircle cx='32' cy='21' r='6' fill='%23f0d887'/%3E%3C/svg%3E" />
   <title>Ganjumanji: The Lost Grower's Temple</title>
   <script type="module" src="/src/main.ts"></script>
 </head>
 <body>
   <main class="game-shell">
     <header class="topbar">
-      <div class="brand-lockup"><span class="eyebrow">DTF Genetics</span><h1>Ganjumanji</h1><p>The Lost Grower's Temple</p></div>
+      <div class="brand-lockup">
+        <span class="eyebrow">DTF Genetics</span>
+        <h1>Ganjumanji</h1>
+        <p>The Lost Grower's Temple</p>
+      </div>
       <div class="topbar-actions" aria-label="Expedition controls">
-        <button id="journalButton" type="button" aria-expanded="false" aria-controls="guidePanel">Journal</button>
-        <button id="audioButton" type="button" aria-pressed="true">Sound On</button>
-        <button id="continueButton" type="button">Continue</button>
-        <button id="saveButton" type="button">Save</button>
-        <button id="restartButton" type="button">Restart</button>
+        <button id="journalButton" type="button" class="btn-secondary" aria-expanded="false" aria-controls="guidePanel">Journal</button>
+        <button id="audioButton" type="button" class="btn-secondary" aria-pressed="true">Sound On</button>
+        <button id="saveButton" type="button" class="btn-secondary">Save</button>
+        <button id="continueButton" type="button" class="btn-primary">Continue</button>
+        <button id="restartButton" type="button" class="btn-ghost">Restart</button>
       </div>
     </header>
 
     <section class="play-stage">
       <div class="game-panel">
         <div class="hud-strip" aria-label="Expedition status">
-          <div class="objective-chip"><span>Current Region</span><strong id="regionName">The Root Halls</strong><small id="regionDescription">Vines, old stone, and the first relic seals.</small></div>
+          <div class="objective-chip">
+            <span class="objective-kicker">Current Region <em id="regionStepBadge" class="stage-pill">1 / 5</em></span>
+            <strong id="regionName">The Root Halls</strong>
+            <small id="regionDescription">Vines, old stone, and the first relic seals.</small>
+          </div>
           <div class="hud-cluster">
-            <div><span>HP</span><strong id="health">3 / 3</strong></div><div><span>Relics</span><strong id="relics">0 / 10</strong></div><div><span>Wards</span><strong id="wards">0</strong></div><div><span>Kits</span><strong id="tools">0</strong></div><div><span>Danger</span><strong id="danger">0 / 10</strong></div>
+            <div id="healthChip" class="stat-chip"><span>HP</span><strong id="health">3 / 3</strong></div>
+            <div class="stat-chip stat-relic"><span>Relics</span><strong id="relics">0 / 10</strong></div>
+            <div class="stat-chip stat-ward"><span>Wards</span><strong id="wards">0</strong></div>
+            <div class="stat-chip stat-kit"><span>Kits</span><strong id="tools">0</strong></div>
+            <div class="stat-chip"><span>Danger</span><strong id="danger">0 / 10</strong></div>
+            <div id="surgeChip" class="stat-chip stat-surge"><span>Surge In</span><strong id="surgeMoves">9</strong></div>
           </div>
         </div>
-        <div id="game" aria-label="Ganjumanji temple board"></div>
+
+        <div class="board-wrap">
+          <div id="game" aria-label="Ganjumanji temple board"></div>
+        </div>
+
         <div class="play-footer">
-          <div class="local-goal"><span>Region relics <strong id="regionRelics">0 / 3</strong></span><span>Guardians <strong id="guardians">1</strong></span><span>Sanctuaries <strong id="checkpoints">0 / 2</strong></span><span>Regions <strong id="regions">0 / 5</strong></span><span>Moves <strong id="turns">0</strong></span></div>
-          <p id="message" class="message" aria-live="polite"></p><span id="saveStatus" class="save-status" aria-live="polite">Autosave ready</span>
+          <div class="status-row">
+            <p id="message" class="message" aria-live="polite"></p>
+            <span id="saveStatus" class="save-status" aria-live="polite">Autosave ready</span>
+          </div>
+          <div class="meta-bar">
+            <div class="local-goal">
+              <span>Region relics <strong id="regionRelics">0 / 3</strong></span>
+              <span>Guardians <strong id="guardians">1</strong></span>
+              <span>Sanctuaries <strong id="checkpoints">0 / 2</strong></span>
+              <span>Regions <strong id="regions">0 / 5</strong></span>
+              <span>Moves <strong id="turns">0</strong></span>
+            </div>
+            <ul class="tile-legend" aria-label="Board symbols">
+              <li><i class="swatch swatch-relic" aria-hidden="true"></i>Relic</li>
+              <li><i class="swatch swatch-ward" aria-hidden="true"></i>Ward</li>
+              <li><i class="swatch swatch-kit" aria-hidden="true"></i>Kit</li>
+              <li><i class="swatch swatch-guardian" aria-hidden="true"></i>Guardian</li>
+              <li><i class="swatch swatch-trap" aria-hidden="true"></i>Trap</li>
+              <li><i class="swatch swatch-sanctuary" aria-hidden="true"></i>Sanctuary</li>
+              <li><i class="swatch swatch-exit" aria-hidden="true"></i>Exit</li>
+            </ul>
+          </div>
         </div>
       </div>
 
-      <aside id="guidePanel" class="guide" aria-hidden="true">
-        <div class="guide-header"><div><span class="eyebrow">Field Journal</span><h2 id="regionTitle">The Root Halls</h2></div><button id="closeJournalButton" type="button" aria-label="Close journal">×</button></div>
-        <p id="pressureHint">Stable · surge every 9 moves · next surge in 9 moves</p><p>Recover every relic seed in the current chamber and reach its sealed passage.</p>
-        <div class="campaign-path" aria-label="Temple campaign route"><span data-region-step="root_halls">1 · Root Halls</span><span data-region-step="sunken_archive">2 · Sunken Archive</span><span data-region-step="vault_heart">3 · Vault Heart</span><span data-region-step="glasshouse_ruins">4 · Glasshouse Ruins</span><span data-region-step="seed_throne">5 · Seed Throne</span></div>
-        <div class="record-card" aria-label="Expedition records"><span>Best Escape</span><strong id="bestMoves">—</strong><small id="winCount">0 completed expeditions</small></div>
-        <div class="rules-card"><h3>Survival Rules</h3><ul><li>Arrow keys or WASD move. Press R to restart.</li><li>Stone walls block movement.</li><li>Red traps trigger once.</li><li>Golden wards absorb one future damage.</li><li>Expedition kits automatically neutralize one guardian encounter.</li><li>Without a kit, guardian encounters deal damage once.</li><li>Blue sanctuaries restore health once and become safe recovery checkpoints.</li><li>Cleared passages restore 1 health and secure the next region entrance as a recovery checkpoint.</li><li>Opening the Glasshouse Ruins after three cleared regions raises max health from 3 to 4.</li><li>Temple surge frequency increases in deeper regions; the HUD shows the exact countdown.</li><li>Successful moves update the normal autosave. Loss recovery uses only the last sanctuary or region entrance checkpoint.</li></ul></div>
+      <aside id="guidePanel" class="guide" aria-hidden="true" hidden>
+        <div class="guide-header">
+          <div>
+            <span class="eyebrow">Field Journal</span>
+            <h2 id="regionTitle">The Root Halls</h2>
+          </div>
+          <button id="closeJournalButton" type="button" aria-label="Close journal">×</button>
+        </div>
+        <p id="pressureHint" class="pressure-pill">Stable · surge every 9 moves · next surge in 9 moves</p>
+        <p class="guide-intro">Recover every relic seed in the current chamber and reach its sealed passage.</p>
+        <div class="campaign-path" aria-label="Temple campaign route">
+          <span data-region-step="root_halls">1 · Root Halls</span>
+          <span data-region-step="sunken_archive">2 · Sunken Archive</span>
+          <span data-region-step="vault_heart">3 · Vault Heart</span>
+          <span data-region-step="glasshouse_ruins">4 · Glasshouse Ruins</span>
+          <span data-region-step="seed_throne">5 · Seed Throne</span>
+        </div>
+        <div class="record-card" aria-label="Expedition records">
+          <span>Best Escape</span>
+          <strong id="bestMoves">—</strong>
+          <small id="winCount">0 completed expeditions</small>
+        </div>
+        <div class="rules-card">
+          <h3>Survival Rules</h3>
+          <ul>
+            <li>Arrow keys or WASD move. Press R to restart.</li>
+            <li>Stone walls block movement.</li>
+            <li>Red traps trigger once.</li>
+            <li>Golden wards absorb one future damage.</li>
+            <li>Expedition kits automatically neutralize one guardian encounter.</li>
+            <li>Without a kit, guardian encounters deal damage once.</li>
+            <li>Blue sanctuaries restore health once and become safe recovery checkpoints.</li>
+            <li>Cleared passages restore 1 health and secure the next region entrance as a recovery checkpoint.</li>
+            <li>Opening the Glasshouse Ruins after three cleared regions raises max health from 3 to 4.</li>
+            <li>Temple surge frequency increases in deeper regions; the HUD shows the exact countdown.</li>
+            <li>Successful moves update the normal autosave. Loss recovery uses only the last sanctuary or region entrance checkpoint.</li>
+          </ul>
+        </div>
       </aside>
       <button id="journalBackdrop" class="journal-backdrop" type="button" aria-label="Close journal" hidden></button>
     </section>
 
-    <nav class="mobile-controls" aria-label="Touch movement controls"><button data-move="up" aria-label="Move up">▲</button><div><button data-move="left" aria-label="Move left">◀</button><button data-move="down" aria-label="Move down">▼</button><button data-move="right" aria-label="Move right">▶</button></div></nav>
+    <nav class="mobile-controls" aria-label="Touch movement controls">
+      <button data-move="up" type="button" aria-label="Move up">▲</button>
+      <div>
+        <button data-move="left" type="button" aria-label="Move left">◀</button>
+        <button data-move="down" type="button" aria-label="Move down">▼</button>
+        <button data-move="right" type="button" aria-label="Move right">▶</button>
+      </div>
+    </nav>
   </main>
 
   <section id="resultModal" class="result-modal" role="dialog" aria-modal="true" aria-labelledby="resultTitle" hidden>
-    <div class="result-card"><span class="eyebrow" id="resultEyebrow">Expedition Complete</span><h2 id="resultTitle">Living Seed Reliquary Recovered</h2><p id="resultText"></p>
-      <div class="result-stats"><div><span>Moves</span><strong id="resultMoves">0</strong></div><div><span>Relics</span><strong id="resultRelics">0 / 10</strong></div><div><span>Regions</span><strong id="resultRegions">0 / 5</strong></div></div>
-      <div class="result-actions"><button id="continueResultButton" type="button" hidden>Continue from Safe Checkpoint</button><button id="playAgainButton" type="button">Play Again</button></div>
+    <div class="result-card">
+      <span class="eyebrow" id="resultEyebrow">Expedition Complete</span>
+      <h2 id="resultTitle">Living Seed Reliquary Recovered</h2>
+      <p id="resultText"></p>
+      <div class="result-stats">
+        <div><span>Moves</span><strong id="resultMoves">0</strong></div>
+        <div><span>Relics</span><strong id="resultRelics">0 / 10</strong></div>
+        <div><span>Regions</span><strong id="resultRegions">0 / 5</strong></div>
+      </div>
+      <div class="result-actions">
+        <button id="continueResultButton" type="button" hidden>Continue from Safe Checkpoint</button>
+        <button id="playAgainButton" type="button">Play Again</button>
+      </div>
     </div>
   </section>
 
   <script>
     (() => {
-      const journal = document.getElementById('guidePanel'); const openButton = document.getElementById('journalButton'); const closeButton = document.getElementById('closeJournalButton'); const backdrop = document.getElementById('journalBackdrop');
+      const journal = document.getElementById('guidePanel');
+      const openButton = document.getElementById('journalButton');
+      const closeButton = document.getElementById('closeJournalButton');
+      const backdrop = document.getElementById('journalBackdrop');
       const moveButtons = [...document.querySelectorAll('[data-move]')];
       const gameplayKeys = new Set(['arrowup', 'arrowdown', 'arrowleft', 'arrowright', 'w', 'a', 's', 'd', 'r']);
-      const setOpen = (open) => { journal.dataset.open = String(open); journal.setAttribute('aria-hidden', String(!open)); openButton.setAttribute('aria-expanded', String(open)); backdrop.hidden = !open; moveButtons.forEach((button) => { button.disabled = open; }); if (open) closeButton.focus(); else openButton.focus(); };
-      openButton.addEventListener('click', () => setOpen(journal.dataset.open !== 'true')); closeButton.addEventListener('click', () => setOpen(false)); backdrop.addEventListener('click', () => setOpen(false));
+      const setOpen = (open) => {
+        if (open) {
+          journal.hidden = false;
+          void journal.offsetWidth;
+          journal.dataset.open = 'true';
+        } else {
+          journal.dataset.open = 'false';
+          journal.hidden = true;
+        }
+        journal.setAttribute('aria-hidden', String(!open));
+        openButton.setAttribute('aria-expanded', String(open));
+        backdrop.hidden = !open;
+        moveButtons.forEach((button) => { button.disabled = open; });
+        if (open) closeButton.focus(); else openButton.focus();
+      };
+      openButton.addEventListener('click', () => setOpen(journal.dataset.open !== 'true'));
+      closeButton.addEventListener('click', () => setOpen(false));
+      backdrop.addEventListener('click', () => setOpen(false));
       document.addEventListener('keydown', (event) => {
         if (journal.dataset.open !== 'true') return;
         if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); setOpen(false); return; }
