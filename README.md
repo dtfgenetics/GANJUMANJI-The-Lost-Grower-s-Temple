@@ -1,6 +1,6 @@
 # Ganjumanji: The Lost Grower's Temple
 
-Status: **playable five-region browser campaign / release candidate in active QA**.
+Status: **playable five-region browser campaign with illustrated temple art, start briefing, desktop/mobile/landscape controls, and DTFSeeds public-route packaging**.
 
 Ganjumanji is an original DTF Genetics top-down temple-expedition browser game built with Phaser, TypeScript, and Vite. Gameplay state is owned outside the renderer so rules, progression, input, records, saves, checkpoint recovery, and campaign balance remain deterministic and testable.
 

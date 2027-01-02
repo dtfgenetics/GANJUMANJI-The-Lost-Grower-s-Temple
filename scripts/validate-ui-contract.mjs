@@ -7,7 +7,7 @@ const styles = fs.readFileSync('src/styles.css', 'utf8');
 const release = JSON.parse(fs.readFileSync('public/game-release.json', 'utf8'));
 
 assert.match(html, /name="viewport"[^>]*viewport-fit=cover/, 'mobile viewport must preserve safe-area support');
-for (const id of ['game','journalButton','audioButton','continueButton','saveButton','restartButton','health','relics','danger','message','saveStatus','resultModal','continueResultButton','playAgainButton']) {
+for (const id of ['game','journalButton','audioButton','continueButton','saveButton','restartButton','health','relics','danger','message','saveStatus','resultModal','continueResultButton','playAgainButton','startModal','beginButton','continueStartButton']) {
   assert.match(html, new RegExp(`id="${id}"`), `missing shipped UI hook #${id}`);
 }
 assert.equal((html.match(/data-region-step=/g) ?? []).length, 5, 'field journal must show all five campaign regions');

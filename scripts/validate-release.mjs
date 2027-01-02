@@ -25,5 +25,6 @@ if (!html.includes('/games/ganjumanji/assets/')) throw new Error('Built asset UR
 if (!html.includes('Ganjumanji')) throw new Error('Production HTML is missing the game title.');
 if (!html.includes('Glasshouse Ruins') || !html.includes('Seed Throne')) throw new Error('Production HTML is missing the expanded campaign path.');
 if (!html.includes('Continue from Safe Checkpoint')) throw new Error('Production HTML is missing safe-checkpoint recovery UI.');
+if (!html.includes('Begin Expedition')) throw new Error('Production HTML is missing the expedition start briefing.');
 
 console.log('Ganjumanji 0.4.1 release bundle validated for /games/ganjumanji/ with five regions, save v5, and safe checkpoint recovery.');
