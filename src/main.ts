@@ -62,6 +62,10 @@ const resultRelics = document.querySelector('#resultRelics') as HTMLElement;
 const resultRegions = document.querySelector('#resultRegions') as HTMLElement;
 const continueResultButton = document.querySelector('#continueResultButton') as HTMLButtonElement;
 const playAgainButton = document.querySelector('#playAgainButton') as HTMLButtonElement;
+const startModal = document.querySelector('#startModal') as HTMLElement;
+const beginButton = document.querySelector('#beginButton') as HTMLButtonElement;
+const continueStartButton = document.querySelector('#continueStartButton') as HTMLButtonElement;
+let briefingOpen = true;
 
 function getStorage(): Storage | null {
   try { return globalThis.localStorage ?? null; } catch { return null; }
@@ -96,6 +100,7 @@ function syncResult() {
   const wasHidden = resultModal.hidden;
   const ended = state.status !== 'playing';
   resultModal.hidden = !ended;
+  if (ended) startModal.hidden = true;
   if (!ended) {
     continueResultButton.hidden = true;
     return;
@@ -182,7 +187,7 @@ function restartGame() {
   state = createGame();
   clearExpedition(storage);
   saveCheckpoint(storage, state);
-  saveStatus.textContent = 'Fresh expedition · entrance checkpoint secured';
+  saveStatus.textContent = 'Checkpoint ready';
   renderState();
 }
 
@@ -237,8 +242,35 @@ function cueForMove(previous: TempleState, next: TempleState): AudioCue {
   return 'move';
 }
 
+function briefingIsOpen() {
+  return briefingOpen && !startModal.hidden;
+}
+
+function setMoveControlsDisabled(disabled: boolean) {
+  document.querySelectorAll<HTMLButtonElement>('[data-move]').forEach((button) => { button.disabled = disabled; });
+}
+
+function syncStartModal() {
+  const saved = Boolean(loadExpedition(storage));
+  continueStartButton.hidden = !saved;
+  startModal.hidden = !briefingOpen;
+  if (briefingOpen) {
+    closeJournalIfOpen();
+    setMoveControlsDisabled(true);
+    (saved ? continueStartButton : beginButton).focus();
+  } else if (journalPanel.dataset.open !== 'true' && state.status === 'playing') {
+    setMoveControlsDisabled(false);
+  }
+}
+
+function dismissBriefing() {
+  briefingOpen = false;
+  syncStartModal();
+}
+
 function dispatch(action: GameAction | null) {
   if (!action) return;
+  if (briefingIsOpen()) return;
   if (action.type === 'restart') { restartGame(); return; }
   if (state.status !== 'playing') return;
   const previous = structuredClone(state) as TempleState;
@@ -254,8 +286,8 @@ function dispatch(action: GameAction | null) {
   }
   if (state.turn !== previousTurn && state.status === 'playing') {
     persistState('Autosaved');
-    if (previousRegion !== state.regionId) persistCheckpoint('Region entrance checkpoint secured');
-    else if (state.visitedCheckpoints.length > previousCheckpointCount) persistCheckpoint('Sanctuary checkpoint secured');
+    if (previousRegion !== state.regionId) persistCheckpoint('Region checkpoint saved');
+    else if (state.visitedCheckpoints.length > previousCheckpointCount) persistCheckpoint('Sanctuary saved');
   }
   finishRun(previousStatus);
   renderState(cue);
@@ -304,7 +336,7 @@ class TempleScene extends Phaser.Scene {
     this.player = this.createSeedExplorer();
 
     this.input.keyboard?.on('keydown', (event: KeyboardEvent) => {
-      if (journalPanel.dataset.open === 'true') return;
+      if (journalPanel.dataset.open === 'true' || briefingIsOpen()) return;
       const action = actionFromKeyboard(event);
       if (action?.type === 'move' && event.key.startsWith('Arrow')) {
         event.preventDefault();
@@ -517,12 +549,15 @@ new Phaser.Game({
 });
 
 audioButton.addEventListener('click', () => { audio.toggle(); syncAudioButton(); });
-restartButton.addEventListener('click', restartGame);
-playAgainButton.addEventListener('click', restartGame);
+restartButton.addEventListener('click', () => { dismissBriefing(); restartGame(); });
+playAgainButton.addEventListener('click', () => { dismissBriefing(); restartGame(); });
 continueResultButton.addEventListener('click', continueFromCheckpoint);
 saveButton.addEventListener('click', () => persistState());
-continueButton.addEventListener('click', continueGame);
+continueButton.addEventListener('click', () => { dismissBriefing(); continueGame(); });
+beginButton.addEventListener('click', () => { dismissBriefing(); restartGame(); });
+continueStartButton.addEventListener('click', () => { dismissBriefing(); continueGame(); });
 document.querySelectorAll<HTMLButtonElement>('[data-move]').forEach((button) => button.addEventListener('click', () => dispatch(actionFromMoveControl(button.dataset.move))));
 
 if (!loadCheckpoint(storage) && !loadExpedition(storage)) saveCheckpoint(storage, state);
 syncHud();
+syncStartModal();
